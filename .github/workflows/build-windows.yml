@@ -1,0 +1,43 @@
+name: build-windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch source
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://drive.google.com/uc?export=download&id=1ucUSzlxdMZHUPmO1ik1cf7QfRS82eLjp" -OutFile source.zip
+          Expand-Archive -Path source.zip -DestinationPath . -Force
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Maqam Studio v__VERSION__"
+          releaseBody: "Windows installer for Maqam Studio. Download the .exe below and run it."
+          releaseDraft: false
+          prerelease: false
+          args: --target x86_64-pc-windows-msvc
