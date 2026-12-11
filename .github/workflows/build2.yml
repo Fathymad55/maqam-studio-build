@@ -1,0 +1,51 @@
+name: build-windows-v2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch and keep the source
+        if: hashFiles('package.json') == ''
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://drive.google.com/uc?export=download&id=14eHLU4u5CpDvCdVe7TwCs-cuo79ekfc6" -OutFile source.zip
+          Expand-Archive -Path source.zip -DestinationPath _src -Force
+          Get-ChildItem _src -Force | Where-Object { $_.Name -ne '.github' } | ForEach-Object { Copy-Item $_.FullName -Destination . -Recurse -Force }
+          Remove-Item -Recurse -Force _src
+          git config user.name "maqam build"
+          git config user.email "build@users.noreply.github.com"
+          git add -A
+          git commit -m "Maqam Studio source [skip ci]"
+          git push
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v0.2.0
+          releaseName: "Maqam Studio v0.2.0"
+          releaseBody: "Sampled instruments (FluidR3 GM, MIT) and the per-channel effects chain."
+          releaseDraft: false
+          prerelease: false
+          args: --target x86_64-pc-windows-msvc
