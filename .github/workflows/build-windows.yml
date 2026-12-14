@@ -12,12 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch source
-        shell: pwsh
-        run: |
-          Invoke-WebRequest -Uri "https://drive.google.com/uc?export=download&id=1ucUSzlxdMZHUPmO1ik1cf7QfRS82eLjp" -OutFile source.zip
-          Expand-Archive -Path source.zip -DestinationPath . -Force
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
