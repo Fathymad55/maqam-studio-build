@@ -1,7 +1,6 @@
 name: build-windows
 on:
-  push:
-    branches: [main]
+  # Manual only: build2.yml is the single builder, so one push makes one release.
   workflow_dispatch:
 
 jobs:
