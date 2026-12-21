@@ -1,0 +1,60 @@
+{
+  "name": "ebaatli",
+  "productName": "Ebaatli",
+  "version": "1.0.0",
+  "description": "ابعتلي — offline file transfer between phone and Windows over the local network",
+  "main": "main.js",
+  "author": "Fathy Ahmed",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/e2e.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.fathymad55.ebaatli",
+    "productName": "Ebaatli",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "ui/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Ebaatli-Setup-${version}.${ext}",
+      "shortcutName": "ابعتلي"
+    },
+    "portable": {
+      "artifactName": "Ebaatli-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  }
+}

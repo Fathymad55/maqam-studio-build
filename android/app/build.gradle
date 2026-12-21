@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksFile = System.getenv('EBAATLI_KS')
+def ksPass = System.getenv('EBAATLI_KS_PASS')
+def ksAlias = System.getenv('EBAATLI_KEY_ALIAS') ?: 'ebaatli'
+def hasKey = ksFile != null && !ksFile.isEmpty() && file(ksFile).exists()
+
+android {
+    namespace 'com.fathymad55.ebaatli'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.fathymad55.ebaatli'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (hasKey) {
+                storeFile file(ksFile)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig hasKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

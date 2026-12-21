@@ -1,0 +1,72 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install deps
+        run: npm install --no-audit --no-fund
+
+      - name: Protocol test (real transfers, no UI)
+        run: node test/e2e.js
+
+      - name: Self test inside the app (real file through the Electron UI)
+        shell: pwsh
+        run: |
+          $env:EBAATLI_SELFTEST_DIR = "$env:GITHUB_WORKSPACE\selftest"
+          npx electron . --selftest --disable-gpu
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::selftest failed"; exit 1 }
+          $r = Get-Content "$env:GITHUB_WORKSPACE\selftest\selftest-report.json" -Raw | ConvertFrom-Json
+          foreach ($s in $r.steps) { Write-Host ("{0} {1} - {2}" -f $(if ($s.ok) {"PASS"} else {"FAIL"}), $s.name, $s.detail) }
+          if (-not $r.ok) { Write-Host "::error::a self test step failed"; exit 1 }
+
+      - name: Build installer + portable
+        run: npm run dist
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem "release/*.exe" | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)  ($([math]::Round($_.Length/1MB,1)) MB)"
+          } | Tee-Object -FilePath "$env:GITHUB_WORKSPACE\sha256.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ebaatli-windows
+          path: |
+            windows/release/*.exe
+            selftest/*.png
+            selftest/selftest-report.json
+            sha256.txt
+          retention-days: 30
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ابعتلي ${{ github.ref_name }}
+          body: |
+            ابعتلي — نقل ملفات بين الفون واللابتوب على نفس الشبكة، بدون كابل وبدون نت.
+            Windows: مثبّت أو نسخة محمولة. Android: APK من نفس الصفحة.
+          files: |
+            windows/release/*.exe
+            sha256.txt

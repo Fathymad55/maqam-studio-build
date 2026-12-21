@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ابعتلي</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-cube"><span>↔</span></div>
+      <div class="logo-text">
+        <h1>ابعتلي</h1>
+        <p id="devName">جاري التحميل…</p>
+      </div>
+    </div>
+    <button id="btnSettings" class="icon-btn" title="الإعدادات" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5c-.6.2-1.2.6-1.7 1l-2.3-1-2 3.4L4.6 11a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.3 1 2-3.4-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <section class="status-strip">
+    <div class="pill" id="netPill"><span class="dot" id="netDot"></span><span id="netText">جاري الفحص…</span></div>
+    <div class="pill" id="ipPill" title="عنوان الجهاز على الشبكة"><span id="ipText">—</span></div>
+  </section>
+
+  <section class="card receive-card" id="receiveCard">
+    <div class="card-head">
+      <div class="card-title">
+        <div class="mini-cube"><span>⇩</span></div>
+        <div>
+          <h2>استقبال</h2>
+          <p id="receiveHint">جاهز لاستقبال أي حاجة</p>
+        </div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="receiveToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="folder-row">
+      <span id="receiveDir" class="mono">—</span>
+      <button class="ghost-btn" id="btnOpenFolder">افتح المجلد</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h3>الأجهزة القريبة</h3>
+      <button class="ghost-btn small" id="btnManual">إضافة بالـIP</button>
+    </div>
+    <div id="devices" class="devices"></div>
+    <p class="empty" id="devicesEmpty">بندوّر على أجهزة على نفس الشبكة…</p>
+  </section>
+
+  <section class="section" id="transfersSection" hidden>
+    <div class="section-head"><h3>التحويلات</h3></div>
+    <div id="transfers" class="transfers"></div>
+  </section>
+
+  <section class="section" id="receivedSection" hidden>
+    <div class="section-head"><h3>اللي وصل</h3></div>
+    <div id="received" class="received"></div>
+  </section>
+
+  <div class="hint-card">
+    <strong>إزاي تشتغل؟</strong>
+    <span>افتح البرنامج على الفون واللابتوب على نفس الواي فاي (أو هوت سبوت الفون)، هتلاقي كل جهاز ظاهر عند التاني. دوس على الجهاز واختار الملفات. المستلم لازم يوافق قبل أي حاجة تتنقل.</span>
+  </div>
+</div>
+
+<!-- نافذة الموافقة على الاستلام -->
+<div class="modal-wrap" id="incomingModal" hidden>
+  <div class="modal">
+    <div class="modal-icon">📥</div>
+    <h2>طلب إرسال</h2>
+    <p class="modal-sub"><b id="incomingFrom">جهاز</b> عايز يبعتلك <b id="incomingCount">0</b> ملف</p>
+    <div class="incoming-files" id="incomingFiles"></div>
+    <div class="code-box" id="codeBox" hidden>
+      <span>كود الاستلام</span>
+      <strong id="incomingCode">0000</strong>
+      <small>اكتب الكود ده على الجهاز اللي بيبعت</small>
+    </div>
+    <div class="modal-actions">
+      <button class="primary-btn" id="btnAccept">موافق، استلم</button>
+      <button class="ghost-btn danger" id="btnDecline">رفض</button>
+    </div>
+  </div>
+</div>
+
+<!-- الإعدادات -->
+<div class="modal-wrap" id="settingsModal" hidden>
+  <div class="modal">
+    <h2>الإعدادات</h2>
+    <label class="field">
+      <span>اسم الجهاز</span>
+      <input id="nameInput" type="text" maxlength="40" placeholder="لابتوب فتحي">
+    </label>
+    <label class="field row">
+      <span>كود استلام (4 أرقام)</span>
+      <input type="checkbox" id="pinToggle">
+    </label>
+    <p class="field-note">لو شغّلت الكود، اللي بيبعت لازم يكتب الكود اللي ظاهر عندك قبل ما تنقل حاجة. الموافقة على الاستلام مطلوبة في كل الحالات.</p>
+    <label class="field">
+      <span>مجلد الاستلام</span>
+      <span class="mono small" id="settingsDir">—</span>
+    </label>
+    <div class="modal-actions">
+      <button class="primary-btn" id="btnSaveSettings">تم</button>
+    </div>
+    <p class="ver" id="verText">ابعتلي 1.0.0</p>
+  </div>
+</div>
+
+<!-- إضافة جهاز بالـIP -->
+<div class="modal-wrap" id="manualModal" hidden>
+  <div class="modal">
+    <h2>إضافة جهاز بالـIP</h2>
+    <p class="modal-sub">لو الجهاز مش ظاهر لوحده، اكتب الـIP اللي مكتوب عنده (زي 192.168.1.5).</p>
+    <label class="field"><span>IP</span><input id="manualIp" type="text" inputmode="decimal" placeholder="192.168.1.5"></label>
+    <div class="modal-actions">
+      <button class="primary-btn" id="btnManualAdd">إضافة</button>
+      <button class="ghost-btn" id="btnManualClose">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
