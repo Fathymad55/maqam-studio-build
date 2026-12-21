@@ -64,6 +64,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: ابعتلي ${{ github.ref_name }}
+          prerelease: true
           body: |
             ابعتلي — نقل ملفات بين الفون واللابتوب على نفس الشبكة، بدون كابل وبدون نت.
             Windows: مثبّت أو نسخة محمولة. Android: APK من نفس الصفحة.
